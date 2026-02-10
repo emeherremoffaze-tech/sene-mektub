@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#FF6B9D">
+    <title>Məktub</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Cormorant+Garamond:wght@300;400;600&family=Montserrat:wght@300;400&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        body {
+            background: linear-gradient(180deg, #FFB6C1 0%, #FFD1DC 100%);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 50px;
+        }
+
+        .container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 80px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: white;
+            font-weight: 400;
+            letter-spacing: 3px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 190px;
+            cursor: pointer;
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 10px 30px rgba(0,0,0,0.2));
+        }
+
+        .envelope-body {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #E74C3C 0%, #C0392B 100%);
+            border-radius: 0 0 12px 12px;
+            z-index: 1;
+        }
+
+        .envelope-left,
+        .envelope-right {
+            position: absolute;
+            bottom: 0;
+            width: 50%;
+            height: 60%;
+            background: linear-gradient(135deg, #D63031 0%, #C0392B 100%);
+            z-index: 2;
+        }
+
+        .envelope-left {
+            left: 0;
+            clip-path: polygon(0 0, 100% 100%, 0 100%);
+            border-radius: 0 0 0 12px;
+        }
+
+        .envelope-right {
+            right: 0;
+            clip-path: polygon(100% 0, 100% 100%, 0 100%);
+            border-radius: 0 0 12px 0;
+        }
+
+        .bottom-flap {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60%;
+            background: linear-gradient(to bottom, #D63031, #C0392B);
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            z-index: 3;
+        }
+
+        .top-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 65%;
+            background: linear-gradient(to bottom, #FF6B6B, #E74C3C);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            z-index: 5;
+            transform-origin: top;
+            transition: transform 0.5s ease;
+        }
+
+        .seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #F1C40F, #F39C12);
+            border-radius: 50%;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .seal::before {
+            content: '♥';
+            color: white;
+            font-size: 22px;
+        }
+
+        /* Letter - Smaller with paper texture effect */
+        .letter {
+            position: absolute;
+            left: 50%;
+            bottom: 10px;
+            width: 220px;
+            height: 150px;
+            /* Paper texture effect */
+            background: 
+                linear-gradient(135deg, rgba(255,250,240,0.9) 0%, rgba(255,248,240,1) 50%, rgba(255,250,245,0.95) 100%),
+                #FFFCF5;
+            /* Uneven border radius for organic paper feel */
+            border-radius: 3px 2px 4px 3px;
+            transform: translateX(-50%) translateY(0) scale(0.9) rotate(-0.5deg);
+            transform-origin: bottom center;
+            z-index: 2;
+            opacity: 0;
+            /* Paper shadow effect */
+            box-shadow: 
+                0 1px 1px rgba(0,0,0,0.05),
+                0 2px 2px rgba(0,0,0,0.05),
+                0 4px 4px rgba(0,0,0,0.05),
+                inset 0 0 60px rgba(255,250,240,0.5);
+            transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow: hidden;
+        }
+
+        /* Paper fiber texture overlay */
+        .letter::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: 
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0,0,0,0.01) 2px,
+                    rgba(0,0,0,0.01) 4px
+                ),
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0,0,0,0.01) 2px,
+                    rgba(0,0,0,0.01) 4px
+                );
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Slight paper edge shadow */
+        .letter::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 1px solid rgba(0,0,0,0.03);
+            border-radius: inherit;
+            pointer-events: none;
+        }
+
+        /* OPEN STATE */
+        .envelope-wrapper.open .letter {
+            transform: translateX(-50%) translateY(-180px) scale(1) rotate(0deg);
+            opacity: 1;
+            z-index: 10;
+            height: 320px;
+            box-shadow: 
+                0 10px 30px rgba(0,0,0,0.15),
+                0 1px 3px rgba(0,0,0,0.1),
+                inset 0 0 80px rgba(255,250,240,0.3);
+        }
+
+        .envelope-wrapper.open .top-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        .envelope-wrapper.open .seal {
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+        }
+
+        .letter-content {
+            height: 100%;
+            padding: 30px 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s ease 0.3s;
+        }
+
+        .envelope-wrapper.open .letter-content {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .letter-date {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.7rem;
+            color: #95A5A6;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 25px;
+        }
+
+        .divider {
+            width: 40px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #FF6B9D, transparent);
+            margin-bottom: 25px;
+        }
+
+        .name {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: #E74C3C;
+            font-weight: 400;
+            margin-bottom: 18px;
+            letter-spacing: 2px;
+        }
+
+        .question {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.25rem;
+            color: #2C3E50;
+            font-weight: 300;
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        .heart-icon {
+            margin-top: auto;
+            padding-top: 25px;
+            font-size: 24px;
+            color: #E74C3C;
+        }
+
+        .hint {
+            position: absolute;
+            bottom: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255,255,255,0.9);
+            font-size: 0.85rem;
+            font-family: 'Montserrat', sans-serif;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .controls {
+            margin-top: 80px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .btn {
+            padding: 16px 35px;
+            border: none;
+            border-radius: 30px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 400;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            color: #FF6B9D;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+        }
+
+        .btn.hidden {
+            display: none;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        /* Mobile */
+        @media (max-height: 750px) {
+            body {
+                padding-bottom: 30px;
+            }
+
+            .container {
+                padding-bottom: 60px;
+            }
+
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .envelope-wrapper {
+                width: 280px;
+                height: 180px;
+            }
+
+            .letter {
+                width: 200px;
+                height: 140px;
+            }
+
+            .envelope-wrapper.open .letter {
+                height: 290px;
+                transform: translateX(-50%) translateY(-160px) scale(1) rotate(0deg);
+            }
+
+            .letter-content {
+                padding: 25px 20px;
+            }
+
+            .name {
+                font-size: 2rem;
+            }
+
+            .question {
+                font-size: 1.1rem;
+            }
+
+            .controls {
+                margin-top: 60px;
+            }
+        }
+
+        @media (max-height: 650px) {
+            .envelope-wrapper.open .letter {
+                transform: translateX(-50%) translateY(-140px) scale(1) rotate(0deg);
+                height: 270px;
+            }
+
+            .controls {
+                margin-top: 50px;
+            }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Sənə Məktub</h1>
+        </div>
+
+        <div class="envelope-wrapper" id="envelopeWrapper">
+            <div class="envelope">
+                <div class="envelope-body"></div>
+                <div class="envelope-left"></div>
+                <div class="envelope-right"></div>
+                <div class="letter">
+                    <div class="letter-content">
+                        <div class="letter-date">14 fevral 2026</div>
+                        <div class="divider"></div>
+                        <div class="name">Aytac</div>
+                        <div class="question">Do you wanna be mine forever?</div>
+                        <div class="heart-icon">♥</div>
+                    </div>
+                </div>
+                <div class="bottom-flap"></div>
+                <div class="top-flap"></div>
+                <div class="seal"></div>
+            </div>
+            <div class="hint">Açmaq üçün toxun</div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" id="openBtn">Məktubu Aç</button>
+            <button class="btn btn-secondary hidden" id="closeBtn">Bağla</button>
+        </div>
+    </div>
+
+    <script>
+        const wrapper = document.getElementById('envelopeWrapper');
+        const openBtn = document.getElementById('openBtn');
+        const closeBtn = document.getElementById('closeBtn');
+        let isOpen = false;
+
+        function open() {
+            if (isOpen) return;
+            isOpen = true;
+            wrapper.classList.add('open');
+            openBtn.classList.add('hidden');
+            setTimeout(() => {
+                closeBtn.classList.remove('hidden');
+            }, 600);
+        }
+
+        function close() {
+            if (!isOpen) return;
+            isOpen = false;
+            wrapper.classList.remove('open');
+            closeBtn.classList.add('hidden');
+            setTimeout(() => {
+                openBtn.classList.remove('hidden');
+            }, 400);
+        }
+
+        openBtn.addEventListener('click', open);
+        closeBtn.addEventListener('click', close);
+        wrapper.addEventListener('click', () => {
+            if (!isOpen) open();
+        });
+
+        document.addEventListener('touchend', (e) => {
+            e.preventDefault();
+        }, { passive: false });
+    </script>
+</body>
+</html>
